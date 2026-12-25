@@ -934,3 +934,87 @@ footer p {
     pointer-events: none;
     opacity: 0.8;
 }
+
+/* Project links, "More projects" grid, fuller skills */
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.more-projects {
+    margin-top: 104px;
+}
+
+.more-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(22px, 2.6vw, 30px);
+    margin-bottom: 28px;
+}
+
+.mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.mini-card {
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    border-radius: 18px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-color);
+    transition: var(--transition);
+}
+
+a.mini-card:hover {
+    border-color: rgba(160, 175, 255, 0.45);
+    transform: translateY(-4px);
+}
+
+.mini-card h4 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 22px;
+    margin: 8px 0 10px;
+}
+
+.mini-card p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    flex: 1;
+}
+
+.mini-card .project-tags {
+    margin: 16px 0 0;
+}
+
+.all-repos {
+    display: inline-block;
+    margin-top: 28px;
+}
+
+.section-note {
+    color: var(--text-muted);
+    margin-top: 16px;
+    max-width: 620px;
+}
+
+#skills .skill-group ul {
+    gap: 10px;
+}
+
+#skills .skill-group li {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+.contact-info a {
+    color: var(--text-color);
+}
+
+.contact-info a:hover {
+    color: var(--primary-color);
+}

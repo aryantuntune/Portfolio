@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aryan Tuntune | Frontend Developer & Designer</title>
-    <meta name="description" content="Frontend Developer and Designer specializing in creating beautiful, responsive websites">
+    <title>Aryan Tuntune | Full-Stack Developer, AI &amp; DevOps</title>
+    <meta name="description" content="Aryan Tuntune, full-stack developer in Mumbai. I build and ship real products end to end: web apps, AI tools, and the servers they run on.">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -41,19 +41,20 @@
         <div class="container">
             <div class="hero-content">
                 <div class="hero-text">
-                    <span class="eyebrow">Frontend Developer &amp; Designer · Mumbai</span>
+                    <span class="eyebrow">Full-stack developer · AI · DevOps · Mumbai</span>
                     <h1><span>Aryan</span> <span>Tuntune</span></h1>
-                    <p>I design and build websites that feel alive: clean interfaces, smooth motion, and layouts that work on every screen.</p>
+                    <p>I build real products end to end: the app, the AI behind it, and the servers it runs on. A ferry company sells its tickets on software I built and keep running.</p>
                     <div class="hero-buttons">
                         <a href="#featured-projects" class="btn btn-solid">View my work</a>
-                        <a href="#" class="btn btn-download">Download CV</a>
+                        <!-- TODO: once your CV PDF is in assets/, point this button at it -->
+                        <a href="https://github.com/aryantuntune" class="btn btn-download" target="_blank" rel="noopener">My GitHub</a>
                     </div>
                     <div class="social-links">
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" aria-label="Behance"><i class="fab fa-behance"></i></a>
+                        <a href="https://github.com/aryantuntune" aria-label="GitHub" target="_blank" rel="noopener"><i class="fab fa-github"></i></a>
+                        <a href="mailto:aryantuntune42@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+                        <!-- TODO: add your LinkedIn URL and uncomment
+                        <a href="LINKEDIN_URL" aria-label="LinkedIn" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i></a>
+                        -->
                     </div>
                 </div>
             </div>
@@ -67,36 +68,82 @@
                 <span class="subtitle">Selected work</span>
                 <h2>Things I’ve built</h2>
             </div>
+
             <article class="project-card">
-                <a href="#" class="project-img" aria-label="View Car Scroller Animation Website"><img src="Project1.png" alt="Car Scroller Animation Website" loading="lazy"></a>
+                <a href="https://github.com/aryantuntune/pnp" class="project-img" target="_blank" rel="noopener" aria-label="SSMSPL Ferry Ticketing on GitHub"><img src="assets/images/projects/ferry-ticketing.jpg" alt="Ticket management screen of the SSMSPL ferry ticketing system" loading="lazy"></a>
                 <div class="project-info">
-                    <span class="project-kind">01 · Scroll-driven animation</span>
-                    <h3>Car Scroller Animation Website</h3>
-                    <p>Interactive website with scroll-based animations using frame-by-frame video techniques.</p>
-                    <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                    <a href="#" class="text-link">View project →</a>
+                    <span class="project-kind">01 · Live client system</span>
+                    <h3>SSMSPL Ferry Ticketing</h3>
+                    <p>Ticketing platform for Suvarnadurga Shipping &amp; Marine Services: counter ticketing, routes, schedules, payments and reports, with Flutter apps for customers and ticket checkers. I also run its two production servers: database replication between them, automated deploys and rollbacks, certificate monitoring and backups.</p>
+                    <div class="project-tags"><span>FastAPI</span><span>Python</span><span>Next.js</span><span>PostgreSQL</span><span>Docker</span><span>Nginx</span><span>GitHub Actions</span><span>Airpay</span><span>Flutter</span></div>
+                    <div class="project-links">
+                        <a href="https://carferry.online" class="text-link" target="_blank" rel="noopener">Live site →</a>
+                        <a href="https://github.com/aryantuntune/pnp" class="text-link" target="_blank" rel="noopener">GitHub →</a>
+                    </div>
                 </div>
             </article>
+
             <article class="project-card">
-                <a href="#" class="project-img" aria-label="View E-Commerce Website"><img src="Project2.png" alt="E-Commerce Website" loading="lazy"></a>
+                <a href="https://github.com/aryantuntune/pixeloffice" class="project-img" target="_blank" rel="noopener" aria-label="PixelOffice on GitHub"><img src="assets/images/projects/pixeloffice.jpg" alt="Pixel-art office from PixelOffice" loading="lazy"></a>
                 <div class="project-info">
-                    <span class="project-kind">02 · Online store</span>
-                    <h3>E-Commerce Website</h3>
-                    <p>Complete e-commerce solution with product pages, cart functionality, and checkout process.</p>
-                    <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                    <a href="#" class="text-link">View project →</a>
+                    <span class="project-kind">02 · Real-time multiplayer</span>
+                    <h3>PixelOffice</h3>
+                    <p>A multiplayer virtual office for remote teams. You walk a pixel-art building and see who’s online, in a meeting or on a coffee break, without it turning into a surveillance tool.</p>
+                    <div class="project-tags"><span>TypeScript</span><span>Node.js</span><span>WebSockets</span><span>Docker</span><span>CI/CD</span></div>
+                    <div class="project-links">
+                        <a href="https://github.com/aryantuntune/pixeloffice" class="text-link" target="_blank" rel="noopener">GitHub →</a>
+                    </div>
                 </div>
             </article>
-            <article class="project-card">
-                <a href="#" class="project-img" aria-label="View Agency Website Re-creation"><img src="Project3.png" alt="Agency Website Re-creation" loading="lazy"></a>
-                <div class="project-info">
-                    <span class="project-kind">03 · Design re-creation</span>
-                    <h3>Agency Website Re-creation</h3>
-                    <p>Pixel-perfect recreation of Lazarev agency website with all animations and interactive elements.</p>
-                    <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                    <a href="#" class="text-link">View project →</a>
+
+            <div class="more-projects">
+                <h3 class="more-title">More projects</h3>
+                <div class="mini-grid">
+                    <a class="mini-card" href="https://github.com/aryantuntune/crypto" target="_blank" rel="noopener">
+                        <span class="project-kind">AI · Desktop app</span>
+                        <h4>CogniTrade</h4>
+                        <p>Local-first crypto chart analyst. Reads chart screenshots with Claude vision and pulls from your own notes with RAG. It advises; it never trades for you.</p>
+                        <div class="project-tags"><span>Rust</span><span>Tauri 2</span><span>SvelteKit</span><span>Claude API</span><span>RAG</span></div>
+                    </a>
+                    <a class="mini-card" href="https://github.com/aryantuntune/GasPro" target="_blank" rel="noopener">
+                        <span class="project-kind">SaaS · Business software</span>
+                        <h4>GasPro</h4>
+                        <p>ERP for LPG gas distributors: accounts, cylinder stock, sales, deliveries and multi-company reports. Its multi-tenant version, GasPro Plus, is rebuilt on FastAPI and Next.js.</p>
+                        <div class="project-tags"><span>React</span><span>Express</span><span>Prisma</span><span>FastAPI</span><span>Next.js</span><span>PostgreSQL</span></div>
+                    </a>
+                    <div class="mini-card">
+                        <span class="project-kind">Voice AI · Private repo</span>
+                        <h4>AI Call Centre</h4>
+                        <p>Multilingual AI voice agent that answers real phone calls, bridging Twilio audio into the Gemini Live API with Pipecat for low-latency conversation.</p>
+                        <div class="project-tags"><span>Python</span><span>Pipecat</span><span>Gemini Live</span><span>Twilio</span><span>FastAPI</span></div>
+                    </div>
+                    <div class="mini-card">
+                        <span class="project-kind">SaaS · Private repo</span>
+                        <h4>Keepers</h4>
+                        <p>Finance and community portal for Indian housing societies: accounting, billing, notices, helpdesk and polls, with a resident app. Multi-tenant with row-level security.</p>
+                        <div class="project-tags"><span>Next.js</span><span>NestJS</span><span>PostgreSQL</span><span>Drizzle</span><span>BullMQ</span><span>Expo</span></div>
+                    </div>
+                    <a class="mini-card" href="https://github.com/aryantuntune/LeafLens" target="_blank" rel="noopener">
+                        <span class="project-kind">ML · Mobile</span>
+                        <h4>LeafLens</h4>
+                        <p>AI plant doctor. Diagnoses leaf disease from a photo and chats back care advice in English, Hindi and Marathi.</p>
+                        <div class="project-tags"><span>Flutter</span><span>TFLite</span><span>ResNet-50</span><span>EfficientNet</span></div>
+                    </a>
+                    <a class="mini-card" href="https://github.com/aryantuntune/2D_blueprint_to_3D" target="_blank" rel="noopener">
+                        <span class="project-kind">Computer vision · Smart India Hackathon</span>
+                        <h4>2D Blueprint to 3D</h4>
+                        <p>Pipeline that turns 2D architectural floor plans into 3D models, built for Smart India Hackathon.</p>
+                        <div class="project-tags"><span>Python</span><span>OpenCV</span><span>Blender</span></div>
+                    </a>
+                    <a class="mini-card" href="https://github.com/aryantuntune/cold-outreach" target="_blank" rel="noopener">
+                        <span class="project-kind">LLM automation</span>
+                        <h4>Cold Outreach</h4>
+                        <p>Job-hunt outreach with a human in the loop: a local LLM drafts each email, I approve every send, with daily caps and no spam.</p>
+                        <div class="project-tags"><span>Python</span><span>Ollama</span><span>Gmail API</span><span>Streamlit</span></div>
+                    </a>
                 </div>
-            </article>
+                <a href="https://github.com/aryantuntune?tab=repositories" class="text-link all-repos" target="_blank" rel="noopener">All my repositories on GitHub →</a>
+            </div>
         </div>
     </section>
 
@@ -104,16 +151,17 @@
         <div class="container">
             <div class="about-content">
                 <div class="about-image">
-                    <img src="assets/images/aryan1.JPEG" alt="About Aryan" loading="lazy">
+                    <img src="assets/images/aryan-portrait.jpg" alt="Aryan Tuntune" loading="lazy">
                 </div>
                 <div class="about-text">
                     <span class="subtitle">About me</span>
-                    <h2>I turn ideas into interfaces people enjoy using.</h2>
-                    <p>I’m a front-end developer and designer. From scroll-based animations to working e-commerce stores, I build websites that are intuitive and have some character. I can also recreate a design from a reference site and tailor it to your brand.</p>
+                    <h2>I build software that real businesses run on.</h2>
+                    <p>I’m Aryan, a full-stack developer from Mumbai. I like owning a product from start to finish: the backend, the interface, the AI features and the deployment.</p>
+                    <p>AI tools are part of how I work every day, from Claude and local LLMs to vision models and RAG pipelines. On the infrastructure side I’ve worked with Kubernetes, Grafana, Docker and Linux servers, and I keep a client’s production system healthy.</p>
                     <dl class="about-info">
                         <div><dt>Based in</dt><dd>Mumbai, India</dd></div>
-                        <div><dt>Freelance</dt><dd>Available</dd></div>
-                        <div><dt>Focus</dt><dd>Web &amp; UI design</dd></div>
+                        <div><dt>Currently</dt><dd>Building at Kalvi Education</dd></div>
+                        <div><dt>Focus</dt><dd>Full-stack · AI · DevOps</dd></div>
                     </dl>
                 </div>
             </div>
@@ -124,16 +172,41 @@
         <div class="container">
             <div class="section-header">
                 <span class="subtitle">Skills</span>
-                <h2>Tools I work with</h2>
+                <h2>What I work with</h2>
+                <p class="section-note">Pulled from what I’ve actually shipped: my GitHub repos, client systems and the servers I run.</p>
             </div>
             <div class="skills-content">
                 <div class="skill-group">
-                    <h3>Development</h3>
-                    <ul><li><img src="assets/images/html.svg" alt="">HTML5</li><li><img src="assets/images/css.svg" alt="">CSS3</li><li><img src="assets/images/js.svg" alt="">JavaScript</li><li>Responsive design</li></ul>
+                    <h3>AI &amp; ML</h3>
+                    <ul><li>Claude &amp; Anthropic API</li><li>Gemini Live API</li><li>Voice AI agents (Pipecat, Twilio)</li><li>Local LLMs (Ollama)</li><li>RAG &amp; embeddings</li><li>LLM security &amp; prompt-injection defence</li><li>PyTorch</li><li>Computer vision (OpenCV)</li><li>ResNet-50 &amp; EfficientNet</li><li>TensorFlow Lite (on-device)</li><li>NLP (spaCy, Transformers)</li><li>AI coding agents (Claude Code)</li></ul>
                 </div>
                 <div class="skill-group">
-                    <h3>Design</h3>
-                    <ul><li><img src="assets/images/figma.svg" alt="">Figma</li><li>Canva</li><li>UI/UX</li></ul>
+                    <h3>DevOps &amp; cloud</h3>
+                    <ul><li>Kubernetes</li><li>Grafana</li><li>Docker &amp; Compose</li><li>GitHub Actions CI/CD</li><li>Automated deploys &amp; rollbacks</li><li>PostgreSQL replication</li><li>Monitoring &amp; auto-heal</li><li>Nginx</li><li>SSL &amp; certificate monitoring</li><li>Backups &amp; disaster recovery</li><li>Linux server admin</li><li>systemd</li><li>Vercel</li><li>Render</li><li>AWS S3</li><li>Sentry</li></ul>
+                </div>
+                <div class="skill-group">
+                    <h3>Backend</h3>
+                    <ul><li>Python</li><li>FastAPI</li><li>SQLAlchemy &amp; Alembic</li><li>Node.js</li><li>Express</li><li>NestJS</li><li>Laravel (PHP)</li><li>Flask</li><li>Rust (Tokio)</li><li>REST APIs</li><li>JWT &amp; OTP auth</li><li>WebSockets &amp; real-time (Colyseus)</li><li>LiveKit</li><li>Redis</li><li>BullMQ job queues</li><li>Payment gateways (Airpay, Razorpay, CCAvenue)</li></ul>
+                </div>
+                <div class="skill-group">
+                    <h3>Databases</h3>
+                    <ul><li>PostgreSQL</li><li>Row-level security (multi-tenant)</li><li>MongoDB</li><li>SQLite</li><li>Prisma</li><li>Drizzle ORM</li></ul>
+                </div>
+                <div class="skill-group">
+                    <h3>Frontend</h3>
+                    <ul><li>TypeScript</li><li>JavaScript</li><li>React</li><li>Next.js</li><li>SvelteKit</li><li>Tailwind CSS</li><li>shadcn/ui &amp; Radix</li><li>TanStack Query &amp; Table</li><li>Zustand &amp; Redux</li><li>Framer Motion</li><li>Phaser (2D game engine)</li><li>Vite</li></ul>
+                </div>
+                <div class="skill-group">
+                    <h3>Mobile &amp; desktop</h3>
+                    <ul><li>Flutter &amp; Dart</li><li>React Native &amp; Expo</li><li>Firebase</li><li>Tauri 2 desktop apps</li></ul>
+                </div>
+                <div class="skill-group">
+                    <h3>Networking &amp; embedded</h3>
+                    <ul><li>OpenWrt</li><li>SD-WAN</li><li>Embedded Linux</li><li>5G modems (AT commands)</li><li>PPPoE, DHCP &amp; firewall setup</li><li>Mesh Wi-Fi (EasyMesh)</li></ul>
+                </div>
+                <div class="skill-group">
+                    <h3>Also</h3>
+                    <ul><li>Multi-tenant SaaS</li><li>Shopify stores</li><li>Algo trading &amp; backtesting</li><li>Web scraping &amp; automation</li><li>Testing (Pytest, Vitest, Jest, Playwright)</li><li>Monorepos (pnpm)</li></ul>
                 </div>
             </div>
         </div>
@@ -146,10 +219,10 @@
                 <h2>What I can do for you</h2>
             </div>
             <ol class="service-list">
-                <li class="service-card"><span>01</span><h3>Web Development</h3><p>Custom website development with clean, semantic code and responsive design for all devices.</p></li>
-                <li class="service-card"><span>02</span><h3>UI/UX Design</h3><p>User-centered designs with intuitive interfaces and seamless experiences.</p></li>
-                <li class="service-card"><span>03</span><h3>Responsive Design</h3><p>Websites that work flawlessly across all screen sizes and devices.</p></li>
-                <li class="service-card"><span>04</span><h3>Brand Identity</h3><p>Cohesive visual identities that align with your brand’s values and goals.</p></li>
+                <li class="service-card"><span>01</span><h3>Full-stack web apps</h3><p>Business software from database to dashboard: booking, billing, inventory and admin tools your team uses every day.</p></li>
+                <li class="service-card"><span>02</span><h3>AI features &amp; automation</h3><p>LLM features, RAG over your own documents, and automations that keep a human in charge of anything that matters.</p></li>
+                <li class="service-card"><span>03</span><h3>Deployment &amp; DevOps</h3><p>Docker, CI/CD, monitoring, backups and SSL, so your app stays up after launch day.</p></li>
+                <li class="service-card"><span>04</span><h3>Websites for small businesses</h3><p>Fast, good-looking sites that bring in customers, built and handed over ready to run.</p></li>
             </ol>
         </div>
     </section>
@@ -160,14 +233,15 @@
                 <div class="contact-intro">
                     <span class="subtitle">Contact</span>
                     <h2>Let’s build something.</h2>
-                    <p>Have a project in mind? Tell me about it.</p>
+                    <p>Have a project or a role in mind? Tell me about it.</p>
                     <ul class="contact-info">
-                        <li><i class="fas fa-envelope"></i> contact@aryan.com</li>
-                        <li><i class="fas fa-phone-alt"></i> +91 123 456 7890</li>
+                        <li><i class="fas fa-envelope"></i> <a href="mailto:aryantuntune42@gmail.com">aryantuntune42@gmail.com</a></li>
+                        <li><i class="fab fa-github"></i> <a href="https://github.com/aryantuntune" target="_blank" rel="noopener">github.com/aryantuntune</a></li>
                         <li><i class="fas fa-map-marker-alt"></i> Mumbai, India</li>
                     </ul>
                 </div>
                 <div class="contact-form">
+                    <!-- Opens the visitor's mail app with the message addressed to you -->
                     <form action="#" method="post" id="contact-form">
                         <div class="form-group">
                             <input type="text" name="name" id="name" placeholder="Your Name" required>
@@ -190,14 +264,11 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2025 Aryan Tuntune</p>
+            <p>&copy; 2026 Aryan Tuntune</p>
             <div class="social-links">
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" aria-label="Behance"><i class="fab fa-behance"></i></a>
-                    </div>
+                <a href="https://github.com/aryantuntune" aria-label="GitHub" target="_blank" rel="noopener"><i class="fab fa-github"></i></a>
+                <a href="mailto:aryantuntune42@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+            </div>
         </div>
     </footer>
 
@@ -205,9 +276,6 @@
         <i class="fas fa-chevron-up"></i>
     </a>
 
-    <!-- Add jsPDF library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     <script src="galaxy.js"></script>
     <script src="script.js"></script>
 </body>
