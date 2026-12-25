@@ -1,269 +1,349 @@
-// Animated galaxy behind the hero. All artwork is generated here, no image files.
+// Interactive 3D galaxy behind the whole page.
+// Mouse or finger strokes scatter the stars, stars light up near the pointer,
+// the view leans towards it, and scrolling tilts, turns and shakes the galaxy.
 (function () {
     const canvas = document.getElementById('galaxy');
     if (!canvas) return;
-    const hero = canvas.parentElement;
-    const ctx = canvas.getContext('2d');
-    const tag = hero.querySelector('.here-tag');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
+    if (!gl) return; // the CSS background remains
 
-    let width = 0, height = 0, radius = 0;
-    let disk = null, figure = null, stars = [];
-    let centerX = 0, centerY = 0, squash = 0.46;
-    let frame = null, visible = true;
-    const pointer = { x: 0, y: 0 };
-    const drift = { x: 0, y: 0 };
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const small = window.matchMedia('(max-width: 768px)').matches;
+
+    const GALAXY = small ? 11000 : 26000; // stars in the spiral
+    const SKY = small ? 700 : 1800;       // distant background stars
+    const TOTAL = GALAXY + SKY;
+
+    const home = new Float32Array(TOTAL * 3);  // resting place
+    const colour = new Float32Array(TOTAL * 3);
+    const size = new Float32Array(TOTAL);
+    const alpha = new Float32Array(TOTAL);
+    const weight = new Float32Array(TOTAL);    // heavy stars move less
+    const phase = new Float32Array(TOTAL);
+    const shift = new Float32Array(TOTAL * 2); // screen offset from home
+    const speed = new Float32Array(TOTAL * 2);
+    const out = new Float32Array(TOTAL * 7);   // x, y, size, r, g, b, a
 
     const rand = (min, max) => min + Math.random() * (max - min);
-    // Bell-shaped noise in roughly [-1, 1]
-    const noise = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    const bell = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    const TINTS = {
+        blue: [0.55, 0.70, 1.0],
+        ice: [0.82, 0.90, 1.0],
+        violet: [0.70, 0.55, 1.0],
+        rose: [1.0, 0.62, 0.80],
+        cyan: [0.45, 0.88, 1.0]
+    };
 
-    function glow(g, x, y, r, color) {
-        const fill = g.createRadialGradient(x, y, 0, x, y, r);
-        fill.addColorStop(0, color);
-        fill.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        g.fillStyle = fill;
-        g.fillRect(x - r, y - r, r * 2, r * 2);
+    function star(i, x, y, z, tint, s, a) {
+        home.set([x, y, z], i * 3);
+        colour.set(tint, i * 3);
+        size[i] = s;
+        alpha[i] = a;
+        weight[i] = rand(0.6, 2.2);
+        phase[i] = rand(0, Math.PI * 2);
     }
 
-    // The spiral is painted once, then only rotated on each frame.
-    function paintDisk(size) {
-        const layer = document.createElement('canvas');
-        layer.width = layer.height = size;
-        const g = layer.getContext('2d');
-        const c = size / 2;
+    function build() {
         const arms = 4;
-        g.globalCompositeOperation = 'lighter';
-
-        // Point on a spiral arm; t runs from the core (0) to the rim (1)
-        const armPoint = (arm, t, spread) => {
-            const angle = (arm / arms) * Math.PI * 2 + t * 4.6;
-            const r = t * c * 0.92;
-            return [
-                c + Math.cos(angle) * r + noise() * spread,
-                c + Math.sin(angle) * r + noise() * spread
-            ];
+        const pick = () => {
+            const n = Math.random();
+            return n < 0.36 ? TINTS.blue : n < 0.66 ? TINTS.ice : n < 0.82 ? TINTS.violet : n < 0.91 ? TINTS.cyan : TINTS.rose;
         };
+        // A point on a spiral arm; r runs from the core (0) to the rim (1)
+        const onArm = (arm, r) => (arm / arms) * Math.PI * 2 + Math.log(r / 0.08) * 2.3;
+        const knots = Array.from({ length: 70 }, (_, k) => {
+            const r = rand(0.18, 1);
+            const a = onArm(k % arms, r) + bell() * 0.08;
+            return [Math.cos(a) * r, Math.sin(a) * r, rand(0.012, 0.035)];
+        });
 
-        // Faint haze that gives the arms their shape
-        for (let i = 0; i < 360; i++) {
-            const t = rand(0.08, 0.95);
-            const [x, y] = armPoint(i % arms, t, c * 0.06);
-            const color = Math.random() < 0.75 ? '130, 150, 255' : '255, 170, 120';
-            glow(g, x, y, rand(0.03, 0.08) * c, `rgba(${color}, ${0.09 * (1 - t * 0.5)})`);
-        }
-
-        function dot(x, y, s, color, alpha) {
-            g.fillStyle = `rgba(${color}, ${alpha})`;
-            g.beginPath();
-            g.arc(x, y, s / 2, 0, Math.PI * 2);
-            g.fill();
-        }
-        const tint = () => {
-            const pick = Math.random();
-            return pick < 0.5 ? '170, 205, 255' : pick < 0.8 ? '255, 255, 255' : '255, 185, 125';
-        };
-
-        // Scattered stars along the arms
-        const count = Math.min(20000, Math.floor(size * 11));
-        for (let i = 0; i < count; i++) {
-            const t = Math.pow(Math.random(), 1.1);
-            const [x, y] = armPoint(i % arms, t, c * (0.03 + t * 0.09));
-            dot(x, y, rand(1, 2.6), tint(), rand(0.5, 1) * (1 - t * 0.4));
-        }
-
-        // Star clusters: the bright knots that make the arms sparkle
-        for (let i = 0; i < 140; i++) {
-            const t = rand(0.15, 0.95);
-            const [x, y] = armPoint(i % arms, t, c * 0.025);
-            const spread = rand(0.012, 0.032) * c;
-            glow(g, x, y, spread * 2, 'rgba(150, 195, 255, 0.22)');
-            for (let j = 0; j < 45; j++) {
-                dot(x + noise() * spread, y + noise() * spread, rand(1, 3.4), tint(), rand(0.6, 1));
+        for (let i = 0; i < GALAXY; i++) {
+            const n = Math.random();
+            let x, y, z, tint = pick(), s = rand(1, 2.3), a = rand(0.45, 0.95);
+            if (n < 0.16) {                       // core
+                const r = Math.abs(bell()) * 0.24;
+                const angle = rand(0, Math.PI * 2);
+                x = Math.cos(angle) * r;
+                y = Math.sin(angle) * r;
+                z = bell() * 0.07 * (1 - r * 3);
+                tint = Math.random() < 0.5 ? TINTS.ice : TINTS.violet;
+                a *= 0.7;
+            } else if (n < 0.36) {                // bright knots along the arms
+                const [kx, ky, spread] = knots[i % knots.length];
+                x = kx + bell() * spread * 1.6;
+                y = ky + bell() * spread * 1.6;
+                z = bell() * spread;
+                s = rand(1.2, 3);
+            } else if (n < 0.86) {                // arms
+                const r = 0.08 + Math.pow(Math.random(), 1.15) * 0.95;
+                const angle = onArm(i % arms, r) + bell() * 0.34;
+                x = Math.cos(angle) * r + bell() * 0.025;
+                y = Math.sin(angle) * r + bell() * 0.025;
+                z = bell() * 0.045;
+            } else {                              // thin dust between them
+                const r = Math.sqrt(Math.random()) * 1.15;
+                const angle = rand(0, Math.PI * 2);
+                x = Math.cos(angle) * r;
+                y = Math.sin(angle) * r;
+                z = bell() * 0.08;
+                a *= 0.45;
+                s *= 0.8;
             }
+            if (Math.random() < 0.006) { s = rand(4, 6.5); a = 1; }
+            star(i, x, y, z, tint, s, a);
         }
-
-        // Warm core
-        glow(g, c, c, c * 0.4, 'rgba(255, 170, 110, 0.4)');
-        glow(g, c, c, c * 0.2, 'rgba(255, 215, 175, 0.75)');
-        glow(g, c, c, c * 0.08, 'rgba(255, 245, 230, 0.9)');
-        return layer;
+        for (let i = GALAXY; i < TOTAL; i++) {
+            // sky positions are fractions of the screen; z is depth
+            star(i, Math.random(), Math.random(), rand(0.15, 1), Math.random() < 0.7 ? TINTS.ice : TINTS.violet, rand(0.8, 2), rand(0.25, 0.85));
+        }
     }
 
-    // A person made of stars, standing in the core
-    function paintFigure(size, ratio) {
-        const mask = document.createElement('canvas');
-        const w = mask.width = Math.round(size * ratio);
-        const h = mask.height = Math.round(size * ratio);
-        const m = mask.getContext('2d', { willReadFrequently: true });
-        m.scale(w / 100, h / 100);
-
-        // A limb is a chain of circles that tapers from one joint to the next
-        const limb = (x1, y1, r1, x2, y2, r2) => {
-            for (let i = 0; i <= 30; i++) {
-                const k = i / 30;
-                m.beginPath();
-                m.arc(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, r1 + (r2 - r1) * k, 0, Math.PI * 2);
-                m.fill();
-            }
+    function program() {
+        const compile = (type, source) => {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            return shader;
         };
-        limb(50, 10, 5.2, 50, 12, 5.2);   // head
-        limb(50, 17, 2.2, 50, 24, 2.6);   // neck
-        limb(50, 27, 8, 50, 40, 5);       // chest
-        limb(50, 40, 5, 50, 52, 6.2);     // hips
-        for (const side of [-1, 1]) {
-            const x = (dx) => 50 + side * dx;
-            limb(x(7), 26, 3.6, x(21), 28, 2.4);    // upper arm
-            limb(x(21), 28, 2.4, x(35), 23, 1.3);   // forearm
-            limb(x(35), 23, 1.3, x(39), 21, 1.6);   // hand
-            limb(x(4), 53, 4.4, x(8), 74, 2.6);     // thigh
-            limb(x(8), 74, 2.6, x(11), 94, 1.4);    // shin
-            limb(x(11), 95, 1.6, x(14), 96, 1.2);   // foot
-        }
-
-        const data = m.getImageData(0, 0, w, h).data;
-        const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] > 128;
-
-        const layer = document.createElement('canvas');
-        layer.width = w;
-        layer.height = h;
-        const g = layer.getContext('2d');
-        const points = [];
-        const unit = size / 300;
-        for (let i = 0; i < 90000 && points.length < 5200; i++) {
-            const x = Math.floor(Math.random() * w);
-            const y = Math.floor(Math.random() * h);
-            if (!inside(x, y)) continue;
-            const edge = Math.round(3 * ratio);
-            const rim = !inside(x - edge, y) || !inside(x + edge, y) || !inside(x, y - edge) || !inside(x, y + edge);
-            points.push({ x: x / ratio, y: y / ratio });
-            g.fillStyle = rim ? '#ffffff' : `rgba(${Math.random() < 0.3 ? '255, 215, 185' : '185, 215, 255'}, ${rand(0.45, 0.95)})`;
-            g.beginPath();
-            g.arc(x, y, (rim ? rand(0.8, 1.4) : rand(0.5, 1.1)) * unit * ratio, 0, Math.PI * 2);
-            g.fill();
-        }
-
-        // Soft halo around the whole body
-        const halo = document.createElement('canvas');
-        halo.width = w;
-        halo.height = h;
-        const out = halo.getContext('2d');
-        out.shadowColor = 'rgba(190, 215, 255, 0.95)';
-        out.shadowBlur = 16 * ratio;
-        out.drawImage(layer, 0, 0);
-        out.shadowBlur = 0;
-        out.drawImage(layer, 0, 0);
-        return { image: halo, size, points };
+        const p = gl.createProgram();
+        gl.attachShader(p, compile(gl.VERTEX_SHADER, `
+            attribute vec2 position; attribute float diameter; attribute vec4 tint;
+            uniform vec2 screen; uniform float ratio;
+            varying vec4 colour;
+            void main() {
+                colour = tint;
+                gl_PointSize = diameter * ratio * 2.6;
+                gl_Position = vec4(position.x / screen.x * 2.0 - 1.0, 1.0 - position.y / screen.y * 2.0, 0.0, 1.0);
+            }`));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, `
+            precision mediump float;
+            varying vec4 colour;
+            void main() {
+                float d = length(gl_PointCoord - 0.5) * 2.0;
+                float core = 1.0 - smoothstep(0.22, 0.42, d);
+                float halo = max(0.0, 1.0 - d);
+                float light = (core + halo * halo * 0.35) * colour.a;
+                gl_FragColor = vec4(colour.rgb * light, light);
+            }`));
+        gl.linkProgram(p);
+        return p;
     }
 
+    const shaders = program();
+    gl.useProgram(shaders);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    [['position', 2, 0], ['diameter', 1, 2], ['tint', 4, 3]].forEach(([name, n, offset]) => {
+        const at = gl.getAttribLocation(shaders, name);
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, n, gl.FLOAT, false, 28, offset * 4);
+    });
+    const screenAt = gl.getUniformLocation(shaders, 'screen');
+    const ratioAt = gl.getUniformLocation(shaders, 'ratio');
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE); // stars add their light
+
+    let width = 0, height = 0;
     function resize() {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        width = hero.clientWidth;
-        height = hero.clientHeight;
+        width = window.innerWidth;
+        height = window.innerHeight;
         canvas.width = width * ratio;
         canvas.height = height * ratio;
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-        // The galaxy and figure fill the space left under the hero text
-        const content = hero.querySelector('.hero-content');
-        const textBottom = content.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
-        const stage = Math.max(height - textBottom, 280);
-        const figureSize = Math.min(stage * 0.94, width * 0.9, 480);
-        centerX = width / 2;
-        centerY = textBottom + stage * 0.47;
-        radius = Math.max(width * 0.6, 290);
-        squash = Math.min(0.5, stage / radius * 0.75);
-        disk = paintDisk(Math.round(Math.min(radius * 2, 1800)));
-        figure = paintFigure(figureSize, ratio);
-
-        stars = Array.from({ length: Math.floor((width * height) / 3500) }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            size: rand(0.4, 1.7),
-            depth: rand(0.2, 1),
-            phase: rand(0, Math.PI * 2),
-            speed: rand(0.5, 2)
-        }));
-        draw(0);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(screenAt, width, height);
+        gl.uniform1f(ratioAt, ratio);
     }
 
-    function draw(time) {
-        const seconds = time / 1000;
-        drift.x += (pointer.x - drift.x) * 0.04;
-        drift.y += (pointer.y - drift.y) * 0.04;
-        ctx.clearRect(0, 0, width, height);
+    const pointer = { x: -1e4, y: -1e4, lastX: -1e4, lastY: -1e4, on: false };
+    const lean = { x: 0, y: 0 };
+    let scroll = window.scrollY, seenScroll = window.scrollY;
+    let burst = null;
 
-        for (const star of stars) {
-            ctx.globalAlpha = 0.35 + 0.35 * Math.sin(star.phase + seconds * star.speed) + 0.3 * star.depth;
-            ctx.fillStyle = '#fff';
-            ctx.fillRect(star.x + drift.x * 18 * star.depth, star.y + drift.y * 18 * star.depth, star.size, star.size);
+    function move(e) {
+        if (!pointer.on) { pointer.lastX = e.clientX; pointer.lastY = e.clientY; }
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.on = true;
+    }
+    const leave = () => { pointer.on = false; };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+        move(e);
+        burst = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+    window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') leave(); });
+    window.addEventListener('pointercancel', leave);
+    document.documentElement.addEventListener('pointerleave', leave);
+    // Touch scrolling cancels pointer events, so follow the finger separately
+    window.addEventListener('touchmove', (e) => move(e.touches[0]), { passive: true });
+    window.addEventListener('touchend', leave, { passive: true });
+
+    function frame(dt, seconds) {
+        // Pointer stroke since the last frame
+        const sx = pointer.lastX, sy = pointer.lastY;
+        let kx = pointer.on ? pointer.x - sx : 0;
+        let ky = pointer.on ? pointer.y - sy : 0;
+        const length2 = kx * kx + ky * ky;
+        const stroke = Math.sqrt(length2);
+        if (stroke > 80) { kx *= 80 / stroke; ky *= 80 / stroke; }
+        const lineX = pointer.x - sx, lineY = pointer.y - sy;
+        pointer.lastX = pointer.x;
+        pointer.lastY = pointer.y;
+
+        const leanX = pointer.on ? pointer.x / width - 0.5 : 0;
+        const leanY = pointer.on ? pointer.y / height - 0.5 : 0;
+        lean.x += (leanX - lean.x) * Math.min(1, dt * 3);
+        lean.y += (leanY - lean.y) * Math.min(1, dt * 3);
+
+        // Scrolling: ease towards the page position, and shake the stars
+        const jolt = Math.max(-120, Math.min(120, window.scrollY - seenScroll));
+        seenScroll = window.scrollY;
+        scroll += (window.scrollY - scroll) * Math.min(1, dt * 5);
+        const depth = Math.min(1, scroll / height); // 0 on the hero, 1 once past it
+        const travel = scroll / height;
+
+        const wide = width > 900;
+        const cx = width * (wide ? 0.68 - depth * 0.18 : 0.5) + lean.x * 40;
+        const cy = height * (wide ? 0.48 : 0.17 + depth * 0.33) + lean.y * 30;
+        const scale = Math.max(width * (wide ? 0.4 : 0.72), 300) * (1 + depth * 0.45);
+        const turn = seconds * 0.045 + travel * 0.55 + lean.x * 0.5;
+        const tilt = 1.08 - depth * 0.55 + lean.y * 0.45; // radians away from face-on
+        const roll = -0.32 + depth * 0.22;
+        const cosT = Math.cos(turn), sinT = Math.sin(turn);
+        const cosP = Math.cos(tilt), sinP = Math.sin(tilt);
+        const cosR = Math.cos(roll), sinR = Math.sin(roll);
+        const dim = (1 - depth * 0.62) * (wide ? 1 : 0.8); // keeps text readable further down
+
+        const reach = small ? 90 : 130;
+        const damping = Math.exp(-2.4 * dt);
+
+        for (let i = 0; i < TOTAL; i++) {
+            const i2 = i * 2, i3 = i * 3;
+            let x, y, s = size[i], a = alpha[i];
+
+            if (i < GALAXY) {
+                const hx = home[i3] * cosT - home[i3 + 1] * sinT;
+                const hy = home[i3] * sinT + home[i3 + 1] * cosT;
+                const vy = hy * cosP - home[i3 + 2] * sinP;
+                const vz = hy * sinP + home[i3 + 2] * cosP;
+                const near = 2.8 / (2.8 - vz); // perspective
+                x = cx + (hx * cosR - vy * sinR) * scale * near;
+                y = cy + (hx * sinR + vy * cosR) * scale * near;
+                s *= near;
+                a *= dim;
+            } else {
+                const z = home[i3 + 2];
+                const span = height + 40;
+                x = home[i3] * width - lean.x * 50 * z;
+                y = (((home[i3 + 1] * span - scroll * z * 0.35) % span) + span) % span - 20 - lean.y * 40 * z;
+                a *= 0.75 + 0.25 * Math.sin(phase[i] + seconds * (1 + z));
+            }
+
+            let dx = shift[i2], dy = shift[i2 + 1];
+            let vx = speed[i2], vy = speed[i2 + 1];
+            const give = 1 / weight[i];
+
+            if (pointer.on) {
+                const px = x + dx, py = y + dy;
+                // Throw stars along the path of the stroke
+                if (length2 > 0.5) {
+                    let u = ((px - sx) * lineX + (py - sy) * lineY) / (lineX * lineX + lineY * lineY);
+                    u = u < 0 ? 0 : u > 1 ? 1 : u;
+                    const ex = px - sx - lineX * u, ey = py - sy - lineY * u;
+                    const d2 = ex * ex + ey * ey;
+                    if (d2 < reach * reach) {
+                        const d = Math.sqrt(d2) || 1;
+                        const w = (1 - d / reach) * (1 - d / reach) * give;
+                        vx += (kx * 9 + (ex / d) * stroke * 4) * w;
+                        vy += (ky * 9 + (ey / d) * stroke * 4) * w;
+                    }
+                }
+                // Stars near the pointer shine brighter and part around it
+                const ex = px - pointer.x, ey = py - pointer.y;
+                const d2 = ex * ex + ey * ey;
+                if (d2 < reach * reach) {
+                    const d = Math.sqrt(d2) || 1;
+                    const w = 1 - d / reach;
+                    a = Math.min(1, a * (1 + w * 1.6));
+                    s *= 1 + w * 0.7;
+                    vx += (ex / d) * w * w * 520 * give * dt;
+                    vy += (ey / d) * w * w * 520 * give * dt;
+                }
+            }
+            if (burst) {
+                const ex = x + dx - burst.x, ey = y + dy - burst.y;
+                const d = Math.sqrt(ex * ex + ey * ey) || 1;
+                if (d < 260) {
+                    const w = (1 - d / 260) * 560 * give;
+                    vx += (ex / d) * w;
+                    vy += (ey / d) * w;
+                }
+            }
+            if (jolt) {
+                vy -= jolt * rand(0.6, 2.4) * give;
+                vx += jolt * Math.sin(phase[i]) * 0.9 * give;
+            }
+
+            // A soft spring brings every star home
+            vx = (vx - dx * 3.2 * dt) * damping;
+            vy = (vy - dy * 3.2 * dt) * damping;
+            dx += vx * dt;
+            dy += vy * dt;
+            shift[i2] = dx;
+            shift[i2 + 1] = dy;
+            speed[i2] = vx;
+            speed[i2 + 1] = vy;
+
+            const o = i * 7;
+            out[o] = x + dx;
+            out[o + 1] = y + dy;
+            out[o + 2] = s;
+            out[o + 3] = colour[i3];
+            out[o + 4] = colour[i3 + 1];
+            out[o + 5] = colour[i3 + 2];
+            out[o + 6] = a;
         }
-        ctx.globalAlpha = 1;
+        burst = null;
 
-        const gx = centerX + drift.x * 30;
-        const gy = centerY + drift.y * 20;
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.rotate(-0.1);
-        ctx.scale(1, squash); // tilt the disk away from the viewer
-        ctx.rotate(seconds * 0.035);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.drawImage(disk, -radius, -radius, radius * 2, radius * 2);
-        ctx.restore();
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.POINTS, 0, TOTAL);
 
-        const left = gx - figure.size / 2;
-        const top = gy - figure.size / 2 + Math.sin(seconds * 0.8) * 4;
-        ctx.drawImage(figure.image, left, top, figure.size, figure.size);
-        ctx.fillStyle = '#fff';
-        for (let i = 0; i < 40; i++) {
-            const point = figure.points[(i * 131 + Math.floor(seconds * 6) * 47) % figure.points.length];
-            ctx.globalAlpha = rand(0.4, 1);
-            ctx.fillRect(left + point.x - 1, top + point.y - 1, 2.2, 2.2);
-        }
-        ctx.globalAlpha = 1;
+        // The soft glow of the core follows the galaxy
+        canvas.parentElement.style.setProperty('--core-x', `${cx}px`);
+        canvas.parentElement.style.setProperty('--core-y', `${cy}px`);
+        canvas.parentElement.style.setProperty('--core-glow', String(1 - depth * 0.7));
+    }
 
-        // Location tag riding beside the figure
-        if (tag) {
-            const x = Math.min(gx + figure.size * 0.36, width - tag.offsetWidth - 10);
-            tag.style.transform = `translate(${x}px, ${gy + figure.size * 0.04}px)`;
+    let last = 0, running = null;
+    function loop(now) {
+        frame(Math.min(0.033, (now - last) / 1000 || 0.016), now / 1000);
+        last = now;
+        running = requestAnimationFrame(loop);
+    }
+
+    // With reduced motion the galaxy is a still picture
+    function start() {
+        cancelAnimationFrame(running);
+        pointer.on = false;
+        if (reduceMotion.matches) {
+            scroll = seenScroll = 0;
+            const y = window.scrollY;
+            frame(0, 0);
+            seenScroll = y;
+        } else {
+            running = requestAnimationFrame(loop);
         }
     }
 
-    function loop(time) {
-        draw(time);
-        frame = requestAnimationFrame(loop);
-    }
-
-    // Animate only while the hero is on screen and motion is welcome
-    function update() {
-        const shouldRun = visible && !reduceMotion.matches;
-        if (shouldRun && !frame) {
-            frame = requestAnimationFrame(loop);
-        } else if (!shouldRun && frame) {
-            cancelAnimationFrame(frame);
-            frame = null;
-        }
-    }
-
-    hero.addEventListener('pointermove', (e) => {
-        pointer.x = e.clientX / width - 0.5;
-        pointer.y = e.clientY / height - 0.5;
-    });
-
-    let resizeTimer;
-    new ResizeObserver(() => {
-        clearTimeout(resizeTimer);
-        // Skip height-only jitter from mobile browser toolbars
-        if (disk && hero.clientWidth === width && Math.abs(hero.clientHeight - height) < 120) return;
-        resizeTimer = setTimeout(resize, 150);
-    }).observe(hero);
-
-    new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        update();
-    }).observe(hero);
-
-    reduceMotion.addEventListener('change', update);
+    build();
     resize();
-    update();
+    let timer;
+    window.addEventListener('resize', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { resize(); if (reduceMotion.matches) start(); }, 150);
+    });
+    reduceMotion.addEventListener('change', start);
+    start();
 })();

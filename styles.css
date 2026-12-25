@@ -1,19 +1,19 @@
 /* Base Styles */
 :root {
-    --primary-color: #EAAA00;
-    --primary-light: #ffc107;
-    --primary-dark: #d19700;
+    --primary-color: #8ea8ff;
+    --primary-light: #c4b5ff;
+    --primary-dark: #748ff5;
     --secondary-color: #f8f9fa;
-    --dark-bg: #0a0a0a;
-    --card-bg: #111111;
+    --dark-bg: #05060e;
+    --card-bg: rgba(14, 17, 34, 0.68);
     --text-color: #ffffff;
     --text-secondary: #e0e0e0;
     --text-muted: #aaaaaa;
-    --border-color: #303030;
+    --border-color: rgba(160, 175, 255, 0.16);
     --header-height: 80px;
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    --selection-bg: rgba(234, 170, 0, 0.2);
+    --selection-bg: rgba(142, 168, 255, 0.2);
 }
 
 * {
@@ -156,7 +156,7 @@ section {
 }
 
 .btn-primary:hover {
-    background-color: #d19700;
+    background-color: #748ff5;
     transform: translateY(-2px);
 }
 
@@ -185,9 +185,24 @@ section {
 }
 
 #navbar.sticky {
-    background-color: var(--dark-bg);
     padding: 15px 0;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Frosted bar on a pseudo-element, so the fixed mobile menu keeps working */
+#navbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(5, 6, 14, 0.7);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-color);
+    opacity: 0;
+    transition: var(--transition);
+}
+
+#navbar.sticky::before {
+    opacity: 1;
 }
 
 #navbar .container {
@@ -261,19 +276,27 @@ section {
     transition: var(--transition);
 }
 
-/* Hero Section */
-#hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: radial-gradient(120% 90% at 50% 75%, #171528, #05050c 70%);
-    padding-top: calc(var(--header-height) + 24px);
-    padding-bottom: clamp(260px, 36vh, 440px); /* room for the galaxy */
-    position: relative;
-    overflow: hidden;
+/* Galaxy background, fixed behind the whole page */
+.space {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(130% 100% at 70% 40%, #0d1030, var(--dark-bg) 65%);
 }
 
-/* Galaxy background */
+.space::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--core-x, 68vw) - 30vmax);
+    top: calc(var(--core-y, 48vh) - 20vmax);
+    width: 60vmax;
+    height: 40vmax;
+    background: radial-gradient(closest-side, rgba(176, 160, 255, 0.42), rgba(100, 110, 255, 0.14) 45%, transparent);
+    transform: rotate(-18deg);
+    opacity: var(--core-glow, 1);
+}
+
 #galaxy {
     position: absolute;
     inset: 0;
@@ -281,80 +304,88 @@ section {
     height: 100%;
 }
 
-/* Blends the hero into the next section */
-#hero::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 140px;
-    background: linear-gradient(to bottom, transparent, var(--dark-bg));
-    pointer-events: none;
+/* Hero Section */
+#hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: var(--header-height);
+    position: relative;
 }
 
 #hero .container {
-    position: relative;
-    z-index: 1;
     width: 100%;
-    text-align: center;
 }
 
 .hero-text {
-    position: relative;
-    text-shadow: 0 2px 18px rgba(5, 5, 12, 0.9);
+    max-width: 620px;
+    text-shadow: 0 2px 24px rgba(5, 6, 14, 0.95);
 }
 
-.greeting {
-    color: var(--primary-color);
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 8px;
+.eyebrow {
     display: block;
-    min-height: 26px; /* holds its place while the text types in */
+    color: var(--primary-light);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
 }
 
 .hero-text h1 {
-    font-size: clamp(40px, 7vw, 88px);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(60px, 10vw, 136px);
+    line-height: 0.92;
     letter-spacing: -0.045em;
-    line-height: 1.05;
-    color: var(--text-color);
+    margin-bottom: 28px;
 }
 
-.hero-text h2 {
-    font-size: clamp(18px, 2.2vw, 24px);
-    color: var(--text-secondary);
-    font-weight: 500;
-    margin-bottom: 8px;
+.hero-text h1 span {
+    display: block;
+}
+
+.hero-text h1 span + span {
+    background: linear-gradient(100deg, #ffffff 10%, #a9beff 55%, #c4a8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
 }
 
 .hero-text p {
-    max-width: 520px;
-    margin: 0 auto 24px;
+    max-width: 440px;
+    font-size: 17px;
+    margin-bottom: 32px;
 }
 
 .hero-buttons {
     display: flex;
-    justify-content: center;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 32px;
 }
 
 #hero .hero-buttons .btn {
-    padding: 13px 30px;
+    padding: 14px 30px;
     border-radius: 40px;
+    text-shadow: none;
     text-transform: none;
     letter-spacing: 0;
-    text-shadow: none;
     box-shadow: none;
 }
 
-#hero .hero-buttons .btn-contact {
+.btn-solid {
     background: #fff;
-    border: 2px solid #fff;
+    color: var(--dark-bg);
+    border: 1px solid #fff;
+}
+
+.btn-solid:hover {
+    transform: translateY(-2px);
 }
 
 #hero .hero-buttons .btn-download {
-    background: rgba(5, 5, 12, 0.6);
-    border: 2px solid #fff;
+    background: rgba(10, 12, 28, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
 }
 
@@ -362,34 +393,24 @@ section {
     display: none;
 }
 
-#hero .social-links {
-    justify-content: center;
-}
-
-.here-tag {
+.scroll-cue {
     position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 12px;
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(10, 10, 20, 0.75);
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
 }
 
-.here-tag::before {
+.scroll-cue::after {
     content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #ff4d5e;
+    display: block;
+    width: 1px;
+    height: 36px;
+    margin: 8px auto 0;
+    background: linear-gradient(var(--text-muted), transparent);
 }
 
 /* Social Links */
@@ -644,7 +665,7 @@ section {
     left: 0;
     right: 0;
     height: 100%;
-    background: linear-gradient(to bottom, transparent, rgba(234, 170, 0, 0.05));
+    background: linear-gradient(to bottom, transparent, rgba(142, 168, 255, 0.05));
     opacity: 0;
     transition: var(--transition);
 }
@@ -810,7 +831,7 @@ section {
     border-color: var(--primary-color);
     background-color: rgba(255, 255, 255, 0.08);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(234, 170, 0, 0.1);
+    box-shadow: 0 0 0 3px rgba(142, 168, 255, 0.1);
 }
 
 .contact-form textarea {
@@ -826,7 +847,7 @@ section {
 
 /* Footer */
 footer {
-    background-color: #080808;
+    background-color: rgba(5, 6, 14, 0.82);
     padding: 80px 0 0;
 }
 
@@ -838,6 +859,7 @@ footer {
 }
 
 .footer-logo h3 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-size: 26px;
     color: var(--primary-color);
     margin-bottom: 10px;
@@ -911,7 +933,7 @@ footer {
 }
 
 .back-to-top:hover {
-    background-color: #d19700;
+    background-color: #748ff5;
     transform: translateY(-5px);
 }
 
@@ -983,6 +1005,11 @@ footer {
 }
 
 @media (max-width: 576px) {
+    .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+    }
+
     .hero-buttons {
         flex-direction: column;
         gap: 10px;
@@ -1008,6 +1035,23 @@ footer {
     .social-links {
         justify-content: center;
     }
+}
+
+/* Headings and glass cards */
+.section-header h2,
+.logo a {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+.logo a {
+    color: #fff;
+}
+
+.service-card,
+.project-card,
+.contact-form,
+.tech-icon {
+    backdrop-filter: blur(8px);
 }
 
 /* Typography Enhancements */
@@ -1133,7 +1177,7 @@ footer {
 .project-card:hover {
     transform: translateY(-10px);
     border-color: var(--primary-color);
-    box-shadow: 0 10px 30px rgba(234, 170, 0, 0.1);
+    box-shadow: 0 10px 30px rgba(142, 168, 255, 0.1);
 }
 
 .project-img img {
@@ -1185,7 +1229,7 @@ footer {
     letter-spacing: 1px;
     overflow: hidden;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 15px rgba(234, 170, 0, 0.2);
+    box-shadow: 0 4px 15px rgba(142, 168, 255, 0.2);
 }
 
 .btn-download::before {
@@ -1200,7 +1244,7 @@ footer {
 
 .btn-download:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(234, 170, 0, 0.3);
+    box-shadow: 0 6px 20px rgba(142, 168, 255, 0.3);
     background: linear-gradient(45deg, var(--primary-light), var(--primary-color));
 }
 
@@ -1210,7 +1254,7 @@ footer {
 
 .btn-download:active {
     transform: translateY(0);
-    box-shadow: 0 2px 10px rgba(234, 170, 0, 0.2);
+    box-shadow: 0 2px 10px rgba(142, 168, 255, 0.2);
 }
 
 /* Download Animation */

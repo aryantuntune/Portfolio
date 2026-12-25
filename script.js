@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Data extraction functions for CV generation
     const extractPersonalInfo = () => {
-        const name = document.querySelector('.hero-name')?.textContent || 'Aryan Anil Tuntune';
+        const name = document.querySelector('.hero-name')?.textContent || 'Aryan Tuntune';
         const title = document.querySelector('.hero-title')?.textContent || 'Frontend Developer & UI/UX Designer';
         const about = document.querySelector('.about-content p')?.textContent || '';
         
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Define colors and styles
         const colors = {
-            primary: [234, 170, 0],      // Gold
+            primary: [88, 108, 214],      // Indigo
             secondary: [30, 41, 59],      // Dark Blue
             text: [30, 41, 59],          // Dark text
             subtext: [71, 85, 105],      // Gray text

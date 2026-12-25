@@ -1,4 +1,4 @@
-# Aryan Anil Tuntune's Portfolio
+# Aryan Tuntune's Portfolio
 
 This is a professional portfolio website showcasing my skills, services, and projects as a frontend developer and designer.
 
