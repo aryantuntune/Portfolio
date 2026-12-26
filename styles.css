@@ -1037,3 +1037,131 @@ a.mini-card:hover {
     color: var(--text-muted);
     font-size: 14px;
 }
+
+/* ---------- Loading screen shown while opening a live project ---------- */
+html.ld-lock { overflow: hidden; }
+
+.ld-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--ld-bg, #070b22) 70%, transparent), rgba(3, 4, 10, 0.94));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s;
+}
+
+.ld-overlay.ld-show { opacity: 1; visibility: visible; }
+
+.ld-card {
+    width: min(1040px, 100%);
+    border-radius: 22px;
+    overflow: hidden;
+    background: rgba(10, 13, 28, 0.92);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    transform: translateY(18px) scale(0.98);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ld-show .ld-card { transform: none; }
+
+.ld-stage {
+    aspect-ratio: 1200 / 560;
+    background: var(--ld-bg, #070b22);
+}
+
+.ld-stage svg { display: block; width: 100%; height: 100%; }
+.ld-stage svg.ld-pixelated { shape-rendering: crispEdges; }
+
+.ld-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 26px 18px;
+}
+
+.ld-title {
+    font-family: 'Space Grotesk', Inter, sans-serif;
+    font-size: clamp(18px, 2.4vw, 24px);
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0 0 4px;
+}
+
+.ld-sub { margin: 0; color: var(--text-muted); font-size: 15px; }
+
+.ld-actions { display: flex; gap: 10px; flex-shrink: 0; }
+
+.ld-cancel,
+.ld-go {
+    font: 500 14px Inter, sans-serif;
+    padding: 10px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.ld-cancel {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.ld-cancel:hover { border-color: var(--primary-color); color: var(--text-color); }
+
+.ld-go {
+    background: var(--primary-color);
+    color: #070b1c;
+    border: 1px solid var(--primary-color);
+}
+
+.ld-go:hover { background: var(--primary-light); }
+
+.ld-bar { height: 3px; background: rgba(255, 255, 255, 0.06); }
+
+.ld-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+/* ambient motion inside the scenes */
+.ld-twinkle { animation: ld-twinkle 3s ease-in-out infinite; }
+.ld-shimmer { animation: ld-shimmer 2.4s ease-in-out infinite; }
+.ld-drift { animation: ld-drift 6s linear infinite; }
+.ld-flicker { animation: ld-flicker 4s steps(1) infinite; }
+.ld-blink { animation: ld-blink 1.2s steps(1) infinite; }
+.ld-gulls { animation: ld-gulls 9s linear infinite; }
+.ld-bob { animation: ld-bob 1.6s steps(2) infinite; }
+.ld-pulse { animation: ld-pulse 1.4s ease-in-out infinite; }
+.ld-steam { animation: ld-steam 1.8s steps(3) infinite; }
+
+@keyframes ld-twinkle { 50% { opacity: 0.15; } }
+@keyframes ld-shimmer { 50% { opacity: 0.12; transform: translateX(6px); } }
+@keyframes ld-drift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+@keyframes ld-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 0.55; } 52% { opacity: 1; } }
+@keyframes ld-blink { 50% { opacity: 0.15; } }
+@keyframes ld-gulls { from { transform: translate(-120px, 10px); } to { transform: translate(260px, -20px); } }
+@keyframes ld-bob { 50% { transform: translateY(-2px); } }
+@keyframes ld-pulse { 50% { opacity: 0.35; } }
+@keyframes ld-steam { 50% { transform: translateY(-6px); opacity: 0.4; } }
+
+@media (max-width: 640px) {
+    .ld-meta { flex-direction: column; align-items: stretch; }
+    .ld-actions { justify-content: space-between; }
+    .ld-stage { aspect-ratio: 4 / 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-twinkle, .ld-shimmer, .ld-drift, .ld-flicker, .ld-blink, .ld-gulls, .ld-bob, .ld-pulse, .ld-steam { animation: none; }
+}

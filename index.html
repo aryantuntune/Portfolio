@@ -70,27 +70,28 @@
             </div>
 
             <article class="project-card">
-                <a href="https://github.com/aryantuntune/pnp" class="project-img" target="_blank" rel="noopener" aria-label="SSMSPL Ferry Ticketing on GitHub"><img src="assets/images/projects/ferry-ticketing.jpg" alt="Ticket management screen of the SSMSPL ferry ticketing system" loading="lazy"></a>
+                <a href="https://carferry.online" class="project-img" data-loader="ferry" aria-label="Open the live SSMSPL ferry ticketing site"><img src="assets/images/projects/ferry-ticketing.jpg" alt="Illustration of a car ferry crossing a Konkan creek with ticket cards above it" loading="lazy"></a>
                 <div class="project-info">
                     <span class="project-kind">01 · Live client system</span>
                     <h3>SSMSPL Ferry Ticketing</h3>
                     <p>Ticketing platform for Suvarnadurga Shipping &amp; Marine Services: counter ticketing, routes, schedules, payments and reports, with Flutter apps for customers and ticket checkers. I also run its two production servers: database replication between them, automated deploys and rollbacks, certificate monitoring and backups.</p>
                     <div class="project-tags"><span>FastAPI</span><span>Python</span><span>Next.js</span><span>PostgreSQL</span><span>Docker</span><span>Nginx</span><span>GitHub Actions</span><span>Airpay</span><span>Flutter</span></div>
                     <div class="project-links">
-                        <a href="https://carferry.online" class="text-link" target="_blank" rel="noopener">Live site →</a>
+                        <a href="https://carferry.online" class="text-link" data-loader="ferry">Live site →</a>
                         <a href="https://github.com/aryantuntune/pnp" class="text-link" target="_blank" rel="noopener">GitHub →</a>
                     </div>
                 </div>
             </article>
 
             <article class="project-card">
-                <a href="https://github.com/aryantuntune/pixeloffice" class="project-img" target="_blank" rel="noopener" aria-label="PixelOffice on GitHub"><img src="assets/images/projects/pixeloffice.jpg" alt="Pixel-art office from PixelOffice" loading="lazy"></a>
+                <a href="https://pixeloffice.app" class="project-img" data-loader="pixel" aria-label="Open the live PixelOffice site"><img src="assets/images/projects/pixeloffice.jpg" alt="Pixel-art office from PixelOffice" loading="lazy"></a>
                 <div class="project-info">
                     <span class="project-kind">02 · Real-time multiplayer</span>
                     <h3>PixelOffice</h3>
                     <p>A multiplayer virtual office for remote teams. You walk a pixel-art building and see who’s online, in a meeting or on a coffee break, without it turning into a surveillance tool.</p>
                     <div class="project-tags"><span>TypeScript</span><span>Node.js</span><span>WebSockets</span><span>Docker</span><span>CI/CD</span></div>
                     <div class="project-links">
+                        <a href="https://pixeloffice.app" class="text-link" data-loader="pixel">Live site →</a>
                         <a href="https://github.com/aryantuntune/pixeloffice" class="text-link" target="_blank" rel="noopener">GitHub →</a>
                     </div>
                 </div>
@@ -116,8 +117,8 @@
                         <p>Local-first crypto chart analyst. Reads chart screenshots with Claude vision and pulls from your own notes with RAG. It advises; it never trades for you.</p>
                         <div class="project-tags"><span>Rust</span><span>Tauri 2</span><span>SvelteKit</span><span>Claude API</span><span>RAG</span></div>
                     </a>
-                    <a class="mini-card" href="https://github.com/aryantuntune/GasPro" target="_blank" rel="noopener">
-                        <span class="project-kind">SaaS · Business software</span>
+                    <a class="mini-card" href="https://gasspro.in" data-loader="gas" aria-label="Open the live GasPro Plus site">
+                        <span class="project-kind">SaaS · Live</span>
                         <h4>GasPro</h4>
                         <p>ERP for LPG gas distributors: accounts, cylinder stock, sales, deliveries and multi-company reports. Its multi-tenant version, GasPro Plus, is rebuilt on FastAPI and Next.js.</p>
                         <div class="project-tags"><span>React</span><span>Express</span><span>Prisma</span><span>FastAPI</span><span>Next.js</span><span>PostgreSQL</span></div>
@@ -277,6 +278,7 @@
 
     <script src="galaxy.js"></script>
     <script src="script.js"></script>
+    <script src="loader.js"></script>
 </body>
 
 </html>
